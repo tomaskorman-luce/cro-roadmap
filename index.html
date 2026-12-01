@@ -113,7 +113,8 @@ html:not([data-theme=light]) .mini span{background:#243455;border-color:#41557a;
 html:not([data-theme=light]) .gwrap{border-color:#41557a;background:#1b2740}
 html:not([data-theme=light]) .gl{background:#1b2740}
 html:not([data-theme=light]) .gr{border-top-color:#33466a}
-html:not([data-theme=light]) .mx .grp{border-top-color:#33466a;color:#9fb2cf}
+html:not([data-theme=light]) .mx .grp{background:#22427a;border-left-color:#fbb040;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.mx .grp:first-child{margin-top:6px}
 .stat.alert.cross b{color:var(--cross)}
 .it[data-lane]{cursor:pointer}.it[data-lane]:hover{border-color:var(--acc)}
 #view{flex:1;overflow:auto;padding:12px 24px 16px;min-height:0}
@@ -131,7 +132,7 @@ html:not([data-theme=light]) .mx .grp{border-top-color:#33466a;color:#9fb2cf}
 .mx .h{color:#e2e8f0;font-size:11px;text-align:center;padding:7px 4px;position:sticky;top:0;z-index:5;background:var(--head);border-radius:8px;line-height:1.25}
 .mx .h:first-child{background:transparent}
 .mx .h b{display:block;color:#fff;font:600 12px var(--mono);letter-spacing:.3px}
-.mx .grp{grid-column:1/-1;color:var(--mut);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
+.mx .grp{grid-column:1/-1;display:flex;align-items:center;margin-top:26px;padding:9px 16px;border-radius:8px;background:#1a3760;border-left:6px solid #fbb040;color:#fff;font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:1.2px;box-shadow:0 2px 6px rgba(26,55,96,.25)}
 .rl{display:flex;align-items:center;gap:8px;padding-right:6px}
 .rl .tag{font:700 11px var(--mono);color:#fff;border-radius:6px;padding:3px 7px;min-width:44px;text-align:center}
 .rl small{color:var(--mut);display:block;font-size:11px}
@@ -167,6 +168,9 @@ html:not([data-theme=light]) .mx .grp{border-top-color:#33466a;color:#9fb2cf}
 .slot>.pill .pb{margin-top:auto;padding-top:3px}
 .slot.empty{border:1px dashed var(--line);border-radius:6px;align-items:center;justify-content:center;color:var(--mut);font-size:10.5px;text-align:center;opacity:.75;padding:4px}
 .cw{display:flex;flex-direction:column;gap:4px;cursor:pointer;min-width:0}
+.entrypanel{display:flex;flex-direction:column;gap:6px;min-width:0}
+.entrypanel>.cw{flex:1}
+.entrypanel .slots{grid-template-rows:none;grid-template-columns:repeat(auto-fit,minmax(164px,1fr));min-height:84px}
 .cw .cell{flex:1}
 .cw:hover .cell{border-color:var(--acc)}
 .cw.dim{opacity:.22}
@@ -202,6 +206,8 @@ html:not([data-theme=light]) .dv.tab{color:#99f6e4;background:#134e4a;border-col
 .xb .xk{flex:none;opacity:.8}
 .xb .xt{overflow:hidden;text-overflow:ellipsis;min-width:0}
 .xb .xd{flex:none;font:600 9.5px var(--mono);opacity:.75}
+.xb.xsum{cursor:pointer;width:100%;text-align:left;justify-content:flex-start}
+.xb.xsum .xt{flex:1}
 .xb:hover{background:color-mix(in srgb,var(--c) 22%,var(--panel));color:var(--tx)}
 /* lista de estudios por celda (una fila por estudio, el más reciente arriba) */
 .ucell{flex:1;display:flex;flex-direction:column;gap:3px;min-height:164px}
@@ -509,7 +515,7 @@ const F_CRU = 'ESC PLP PDP CFG PRE CHK WAI', F_PAQ = 'ESC PLP PDP TRA XTR PRE CH
 const R = (code, line, grp, o) => { const r = Object.assign({code, line, grp, main:true, name:'', sub:'', short:'', color:'', hub:'', prod:''}, o); r.steps = r.steps.split(' '); return r; };
 const DEFAULT_CFG = {
   steps: [
-    {code:'ESC', name:'Escaparate',     def:'Escaparate previo al funnel: Home, landing o buscador anterior al listado (categoría o campaña). Puede saltar directo a PDP.'},
+    {code:'ESC', name:'Escaparate',     def:'Escaparate de un producto: landing o buscador anterior al listado (categoría o campaña). Puede saltar directo a PDP. Home y Chollos no son este paso: son páginas de entrada sin funnel.'},
     {code:'PLP', name:'Listado',        def:'Listado de resultados tras una búsqueda. Incluye el buscador de Cruceros.'},
     {code:'PDP', name:'Ficha',          def:'Ficha de un crucero, paquete u hotel concreto.'},
     {code:'CFG', name:'Configuración',  def:'Elegir cabina, habitación o fechas dentro de un producto ya abierto.'},
@@ -520,7 +526,7 @@ const DEFAULT_CFG = {
     {code:'WAI', name:'Wait',           def:'Espera y confirmación tras la intención de pago. Termina en Thank You o error de pago.'}
   ],
   // Una fila por línea o sublínea. code = clave del carril (code|paso); line = línea a la que pertenece (filtro y desplegable);
-  // grp: L líneas, E entradas y transversales, P partners, B otro negocio (Liverpool).
+  // grp: L líneas, E entradas y transversales (entry:true = entrada sin funnel, HOM y CHO), P partners, B otro negocio (Liverpool).
   // main: fila visible sin desplegar (las demás de su línea cuelgan de un desplegable sutil). Partners y Liverpool se ven siempre.
   // hub / prod: valores de lineaNegocio y producto del Hub que caen en la fila. Con varias filas en la misma línea del Hub gana la que coincide
   // en producto; si ninguna, la principal. strict: sin coincidencia de producto no se clasifica (en partners hace falta saber cuál es).
@@ -545,8 +551,8 @@ const DEFAULT_CFG = {
     R('EPA', 'EPA', 'L', {name:'Escapadas', color:'#4d8f1f', hub:'ESC', steps:F_EPA}),
     R('ACT', 'ACT', 'L', {name:'Actividades', color:'#0e8aa3', steps:F_HOT}),
     R('TRV', 'TRV', 'E', {name:'Transversales', color:'#64748b', hub:'TODAS, TRV', steps:F_ALL, cross:true}),   // cross:true = sus tests live cruzan todas las líneas (franja en la matriz, banda en el Gantt)
-    R('HOM', 'HOM', 'E', {name:'Home', color:'#7c8aa5', hub:'HOME', steps:'ESC'}),
-    R('CHO', 'CHO', 'E', {name:'Chollos', color:'#a78bfa', hub:'CHO', steps:'ESC'}),
+    R('HOM', 'HOM', 'E', {name:'Home', color:'#7c8aa5', hub:'HOME', steps:'ESC', entry:true}),   // entry:true = página de entrada sin funnel: fila ancha, sin pasos. Internamente la clave del carril sigue siendo HOM|ESC (histórico del Hub y AB Tasty)
+    R('CHO', 'CHO', 'E', {name:'Chollos', color:'#a78bfa', hub:'CHO', steps:'ESC', entry:true}),
     R('MEL_PAQ_V+H', 'MEL', 'P', {name:'Melia', sub:'Vuelo + Hotel', short:'MEL', color:'#7a5cd6', hub:'PART', prod:'Melia', strict:true, fn:'PAQ', steps:F_PAQ}),
     R('AIR_PAQ_V+H', 'AIR', 'P', {name:'Air Europa', sub:'Vuelo + Hotel', short:'AIR', color:'#3d5bd9', hub:'PART', prod:'Air Europa', strict:true, fn:'PAQ', steps:F_PAQ}),
     R('PAW_PAQ_V+H', 'PAW', 'P', {name:'Por Aventura', sub:'Vuelo + Hotel', short:'PAW', color:'#b83fb0', hub:'PART', prod:'PAW', strict:true, fn:'PAQ', steps:F_PAQ}),
@@ -569,7 +575,7 @@ const DEFAULT_CFG = {
     {hub:'Área personal',        step:'ESC', exc:''}
   ]
 };
-const CFG_KEY = 'cro-roadmap-cfg-v8';   // súbela al cambiar los valores por defecto, para que no pisen una config vieja guardada
+const CFG_KEY = 'cro-roadmap-cfg-v9';   // súbela al cambiar los valores por defecto, para que no pisen una config vieja guardada
 let CFG;
 try { CFG = JSON.parse(localStorage.getItem(CFG_KEY)) || null; } catch (e) { CFG = null; }
 if (!CFG) CFG = JSON.parse(JSON.stringify(DEFAULT_CFG));
@@ -862,19 +868,27 @@ const crossTip = c => { const i = c.it; return `Transversal · ${i.r.codigo} · 
 // barras de la matriz: una por transversal y fila (salvo en la fila del propio test); si afecta a todo el funnel cubre todas las columnas, si no, solo la de su paso
 const crossBars = L => {
   if (!crossApplies(L)) return '';
+  if (L.entry && visRows('E', 'entry')[0] !== L) return '';   // en la banda de entradas, las barras salen una sola vez (sobre la primera fila)
   const vs = visSteps().map(s => s.code);
-  return CROSS.filter(c => c.it.lane.line !== L.code && (c.all || vs.includes(c.it.lane.step))).map(c => {
-    const col = c.all ? '2 / -1' : String(vs.indexOf(c.it.lane.step) + 2);
+  const bars = CROSS.filter(c => (L.cross || c.it.lane.line !== L.code) && (c.all || L.entry || L.cross || vs.includes(c.it.lane.step))).map(c => {
+    const col = c.all || L.entry || L.cross ? '2 / -1' : String(vs.indexOf(c.it.lane.step) + 2);
     const day = c.it.cat === 'paused' ? 'pausado' : 'd' + (TD - c.it.s + 1);
     return `<div class="xb" data-k="${esc(c.it.lane.key)}" data-id="${c.it.id}" style="--c:${c.color};grid-column:${col}" title="${esc(crossTip(c))}"><span class="xk">↔</span><span class="xt">Transversal · ${esc(c.it.short)}</span><span class="xd">${day}</span></div>`;
-  }).join('');
+  });
+  if (!bars.length) return '';
+  // plegadas por defecto: una barra resumen por fila (o por la banda de entradas) que las despliega
+  const key = 'x:' + L.code, open = !!S.open[key];
+  const sum = `<button type="button" class="xb xsum" data-tg="${esc(key)}" aria-expanded="${open}" style="--c:#64748b;grid-column:2 / -1" title="${open ? 'Plegar' : 'Desplegar'} los tests transversales live que tocan esta fila"><span class="xk">↔</span><span class="xt">${bars.length} test${bars.length === 1 ? '' : 's'} transversal${bars.length === 1 ? '' : 'es'} live${L.cross ? ' · los de esta fila, aplican a todas las líneas' : ''}</span><span class="xd">${open ? '▾ plegar' : '▸ desplegar'}</span></button>`;
+  return sum + (open ? bars.join('') : '');
 };
 const confCls = i => (i.conflict ? ' conf' : '') + (i.xconf ? ' xconf' : '') + (i.ed ? ' ed' : '');
 
 /* ================= helpers de vista ================= */
 const stepOf = c => CFG.steps.find(s => s.code === c);
 // Secciones de la rejilla: líneas (con sublíneas desplegables), entradas y transversales, partners y otro negocio
-const SECTIONS = [['L','Líneas de negocio'], ['E','Transversales y entradas'], ['P','Partners'], ['B','Otro negocio']];
+// El tercer valor separa en la sección E las entradas sin funnel (HOM, CHO: una fila ancha, sin pasos) de las transversales (TRV)
+const SECTIONS = [['E','Entradas (sin funnel)','entry'], ['L','Líneas de negocio'], ['E','Transversales','cross'], ['P','Partners'], ['B','Otro negocio']];   // las entradas van arriba del todo, antes de la cabecera de pasos
+const secOf = (l, k) => k === 'entry' ? !!l.entry : k === 'cross' ? !l.entry : true;
 const crossApplies = L => (L.grp === 'L' && L.main) || L.grp === 'E';   // las sublíneas desplegadas no repiten la barra
 const isChild = L => L.grp === 'L' && !L.main;
 const subOf = lane => lane && !lane.wide && lane.row && lane.row.grp === 'L' && lane.row.short ? lane.row.short : '';
@@ -884,7 +898,7 @@ const rowTitle = L => L.sub ? L.name + ' · ' + L.sub : L.name;
 const hiddenOf = L => CFG.lines.filter(x => x.grp === L.grp && x.line === L.line && !x.main);
 const famOpen = L => !!(S.open[L.line] || S.line === L.line || (S.sub && CFG.lines.some(x => x.line === L.line && x.short === S.sub && !x.main)));
 // Filas visibles de una sección: las principales siempre; las sublíneas secundarias solo con su línea desplegada
-const visRows = g => CFG.lines.filter(l => l.grp === g && (!S.line || S.line === l.line) && (l.main || famOpen(l)));
+const visRows = (g, k) => CFG.lines.filter(l => l.grp === g && secOf(l, k) && (!S.line || S.line === l.line) && (l.main || famOpen(l)));
 // Desplegable sutil bajo la fila principal; con showLive resume cuántos tests live o planificados quedan escondidos
 function sbToggle(L, showLive) {
   if (!(L.grp === 'L' && L.main)) return '';
@@ -908,6 +922,19 @@ function rowLabel(L, showLive) {
   return `<div class="rl${child ? ' child' : ''}" title="${esc(L.code)}"><span class="tag" style="background:${L.color}">${esc(tag)}</span><div>${esc(name)}${small ? `<small>${esc(small)}</small>` : ''}${sbToggle(L, showLive)}</div></div>`;
 }
 const visSteps = () => CFG.steps.filter(s => !S.hideSteps.includes(s.code));
+// Fila de celdas de una línea (una por paso)
+const rowCells = (L, fn) => visSteps().map(st => fn(L, st)).join('');
+// Banda de entradas sin funnel: Home y Chollos lado a lado, cada una en una mitad de las columnas de pasos y con su etiqueta encima
+function entryBand(lines, fn, withBars) {
+  const cols = visSteps().length, half = Math.max(1, Math.floor(cols / 2));
+  let h = withBars ? crossBars(lines[0]) : '';
+  h += `<div></div>`;
+  lines.forEach((L, i) => {
+    const span = i === 0 ? half : cols - half;
+    h += `<div class="entrypanel" style="grid-column:span ${span}"><div class="rl" title="${esc(L.code)}"><span class="tag" style="background:${L.color}">${esc(L.line)}</span><div>${esc(L.name)}</div></div>${fn(L, stepOf(L.steps[0]))}</div>`;
+  });
+  return h;
+}
 const fresh = a => a.filter(i => !i.isPatch);
 function laneSets(its) {
   const t = fresh(its);
@@ -985,18 +1012,21 @@ function renderMatrix() {
     <span><i style="background:transparent;border:1px dashed var(--mut)"></i>Hueco</span><span><i style="background:transparent;border:1px dashed var(--warn)"></i>Fuera de matriz</span>
     <span><i style="outline:2px solid var(--bad);background:transparent"></i>Solape (mismo mercado y dispositivo)</span>
     <span><i style="outline:2px solid var(--cross);background:transparent"></i>Solape entre pasos consecutivos</span>
-    <span><i style="height:7px;border-radius:2px;background:color-mix(in srgb,#64748b 13%,var(--panel));border:1px solid color-mix(in srgb,#64748b 35%,transparent)"></i>Barra encima de la fila = test transversal live${CROSS.length ? ': ' + CROSS.map(c => esc(c.it.short)).join(', ') : ''}</span>
+    <span><i style="height:7px;border-radius:2px;background:color-mix(in srgb,#64748b 13%,var(--panel));border:1px solid color-mix(in srgb,#64748b 35%,transparent)"></i>Barra gris encima de la fila = tests transversales live (plegada; púlsala para desplegar)</span>
     <span><span class="dv des">DES</span> <span class="dv mob">MOB</span> <span class="dv tab">TAB</span> <span class="dv multi">DES+MOB</span> <span class="dv all">ALL</span> dispositivo del test</span>
     <span>Pulsa una celda para ver el detalle</span><span><i style="background:#f97316;border-radius:50%"></i>Arrastra una tarjeta a otra celda para moverla (cambio anotado, no se guarda)</span></div>`;
-  h += `<div class="mx" style="grid-template-columns:minmax(150px,176px) repeat(${cols},minmax(164px,1fr))"><div class="h"></div>`;
-  visSteps().forEach(s => h += `<div class="h" title="${esc(s.def)}"><b>${esc(s.code)}</b>${esc(s.name)}</div>`);
-  SECTIONS.forEach(([g, title]) => {
-    const lines = visRows(g);
+  h += `<div class="mx" style="grid-template-columns:minmax(150px,176px) repeat(${cols},minmax(164px,1fr))">`;
+  let headDone = false;
+  const headHTML = () => `<div class="h" style="background:transparent;border:0;box-shadow:none"></div>` + visSteps().map(s => `<div class="h" title="${esc(s.def)}"><b>${esc(s.code)}</b>${esc(s.name)}</div>`).join('');
+  SECTIONS.forEach(([g, title, k]) => {
+    const lines = visRows(g, k);
     if (!lines.length) return;
     h += `<div class="grp">${title}</div>`;
+    if (!headDone && k !== 'entry') { h += headHTML(); headDone = true; }   // la cabecera de pasos va dentro de la primera sección con funnel, no en las entradas
+    if (k === 'entry') { h += entryBand(lines, cellHTML, true); return; }
     lines.forEach(L => {
       h += crossBars(L) + rowLabel(L, true);
-      visSteps().forEach(st => h += cellHTML(L, st));
+      h += rowCells(L, cellHTML);
     });
   });
   if (UNK.length) {
@@ -1077,8 +1107,8 @@ function renderGantt() {
     return `<div class="gr"><div class="gl"><div><b>${esc(st.code)}</b> <small>${esc(st.name)}</small></div><div class="tags">${tags.join('')}</div></div>
       <div class="gt" style="width:${W}px;height:${hgt}px">${bars}${empty}</div></div>`;
   }
-  SECTIONS.forEach(([g]) => {
-    visRows(g).forEach(L => {
+  SECTIONS.forEach(([g, , k]) => {
+    visRows(g, k).forEach(L => {
       let body = '', n = 0;
       visSteps().forEach(st => {
         const key = L.code + '|' + st.code;
@@ -1373,15 +1403,18 @@ function renderUx() {
     <span><i style="background:transparent;border:1px dashed var(--mut)"></i>Sin estudios</span><span><i style="background:transparent;border:1px dashed var(--warn)"></i>Fuera de matriz</span>
     <span><span class="ty">UX</span> UX Study <span class="ty">UT</span> User Test <span class="ty">MIC</span> Micro Estudio</span>
     <span>“~” = el Hub no tiene fecha y se usa la de alta</span><span>Pulsa una celda para ver el detalle y las hipótesis</span></div>`;
-  h += `<div class="mx" style="grid-template-columns:minmax(150px,176px) repeat(${cols},minmax(164px,1fr))"><div class="h"></div>`;
-  visSteps().forEach(s => h += `<div class="h" title="${esc(s.def)}"><b>${esc(s.code)}</b>${esc(s.name)}</div>`);
-  SECTIONS.forEach(([g, title]) => {
-    const lines = visRows(g);
+  h += `<div class="mx" style="grid-template-columns:minmax(150px,176px) repeat(${cols},minmax(164px,1fr))">`;
+  let headDone = false;
+  const headHTML = () => `<div class="h" style="background:transparent;border:0;box-shadow:none"></div>` + visSteps().map(s => `<div class="h" title="${esc(s.def)}"><b>${esc(s.code)}</b>${esc(s.name)}</div>`).join('');
+  SECTIONS.forEach(([g, title, k]) => {
+    const lines = visRows(g, k);
     if (!lines.length) return;
     h += `<div class="grp">${title}</div>`;
+    if (!headDone && k !== 'entry') { h += headHTML(); headDone = true; }   // la cabecera de pasos va dentro de la primera sección con funnel, no en las entradas
+    if (k === 'entry') { h += entryBand(lines, uxCell, false); return; }
     lines.forEach(L => {
       h += rowLabel(L, false);
-      visSteps().forEach(st => h += uxCell(L, st));
+      h += rowCells(L, uxCell);
     });
   });
   if (UXUNK.length) {
@@ -1501,15 +1534,18 @@ function renderPatch() {
     <span><i style="background:transparent;border:1px dashed var(--warn)"></i>Fuera de matriz</span>
     ${hid ? `<span class="warn">${hid} parche${hid === 1 ? '' : 's'} en pasos ocultos (actívalos en “Pasos visibles”)</span>` : ''}
     <span>Pulsa una celda para ver el detalle</span></div>`;
-  h += `<div class="mx" style="grid-template-columns:minmax(150px,176px) repeat(${cols},minmax(164px,1fr))"><div class="h"></div>`;
-  visSteps().forEach(s => h += `<div class="h" title="${esc(s.def)}"><b>${esc(s.code)}</b>${esc(s.name)}</div>`);
-  SECTIONS.forEach(([g, title]) => {
-    const lines = visRows(g);
+  h += `<div class="mx" style="grid-template-columns:minmax(150px,176px) repeat(${cols},minmax(164px,1fr))">`;
+  let headDone = false;
+  const headHTML = () => `<div class="h" style="background:transparent;border:0;box-shadow:none"></div>` + visSteps().map(s => `<div class="h" title="${esc(s.def)}"><b>${esc(s.code)}</b>${esc(s.name)}</div>`).join('');
+  SECTIONS.forEach(([g, title, k]) => {
+    const lines = visRows(g, k);
     if (!lines.length) return;
     h += `<div class="grp">${title}</div>`;
+    if (!headDone && k !== 'entry') { h += headHTML(); headDone = true; }   // la cabecera de pasos va dentro de la primera sección con funnel, no en las entradas
+    if (k === 'entry') { h += entryBand(lines, patchCell, false); return; }
     lines.forEach(L => {
       h += rowLabel(L, false);
-      visSteps().forEach(st => h += patchCell(L, st));
+      h += rowCells(L, patchCell);
     });
   });
   if (PUNK.length) h += `<div class="grp">Sin clasificar (línea o página sin mapear)</div><div class="rl"><span class="tag" style="background:var(--warn)">?</span><div>Revisar</div></div>
@@ -1571,7 +1607,7 @@ function updatePrompt() {
   const p = [];
   p.push(`Rediseña en el CRO Hub de Logitravel la vista "Timeline de iniciativas" del Overview. Hoy agrupa por iniciativa o línea y las fechas no se entienden; quiero un roadmap de testing que muestre qué test está activo en cada paso del funnel de cada línea, cuánto dura y cuál viene después.`);
   p.push(`Estructura: cada carril es una línea de negocio × un paso canónico del funnel (${visSteps().map(s => stepName(s.code)).join(', ')}). Solo se dibujan los carriles que aplican a la línea:\n` +
-    L.map(l => `- ${l.code} (${rowTitle(l)}${l.main && hiddenOf(l).length ? '; fila principal, con las otras sublíneas en un desplegable' : ''}): ${vis(l)}`).join('\n') + `\nAdemás, filas aparte de transversales y entradas: ` + E.map(l => `${l.code} (${vis(l)})`).join('; ') + `.`
+    L.map(l => `- ${l.code} (${rowTitle(l)}${l.main && hiddenOf(l).length ? '; fila principal, con las otras sublíneas en un desplegable' : ''}): ${vis(l)}`).join('\n') + `\nAdemás, filas aparte de transversales y entradas: ` + E.map(l => `${l.code} (${l.entry ? 'página de entrada sin pasos de funnel: una sola celda' : vis(l)})`).join('; ') + `.`
     + `\nSección de partners (una fila por línea que contrata, con el funnel de esa línea; el partner se identifica por el campo producto del Hub): ` + P.map(l => `${l.code} (${rowTitle(l)}): ${vis(l)}`).join('; ') + `.`
     + (B.length ? `\nSección aparte de otro negocio, que no es partner ni línea de Logitravel y contrata todas las líneas: ` + B.map(l => `${l.code} (${l.name}): ${vis(l)}`).join('; ') + `.` : '')
     + (S.hideSteps.length ? `\nPor ahora NO se muestra el paso ${S.hideSteps.map(stepName).join(', ')}: ocúltalo de la vista pero deja preparado el mapeo para activarlo más adelante.` : ''));
